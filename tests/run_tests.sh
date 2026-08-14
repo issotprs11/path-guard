@@ -41,13 +41,16 @@ JSON
 out=$("$guard" --config "$tmp/config.json" --path "$tmp/a:$tmp/a" --quiet)
 assert_eq "$tmp/a:$tmp/a" "$out" "config can disable dedupe"
 
+out=$("$guard" --path "$tmp/a" --export --quiet)
+assert_contains "export PATH=" "$out" "export mode emits assignment"
+
 if python3 -m json.tool "$root/config/path_guard.json" >/dev/null 2>&1; then
   pass
 else
   fail "config JSON parses"
 fi
 
-for script in "$root/path_guard.sh" "$root/tests/run_tests.sh"; do
+for script in "$root/path_guard.sh" "$root/tests/run_tests.sh" "$root/profile.d/path_guard.sh"; do
   if bash -n "$script" 2>/dev/null; then
     pass
   else
